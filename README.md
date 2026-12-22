@@ -1,22 +1,42 @@
 # C792 · MS8006 SWD programming
 
-[中文接线与烧录说明](https://blikvm.com/zh-CN/docs/device-guides/C792/#flash) · [SEGGER downloads](https://www.segger.com/downloads/jlink/) · [J-Flash manual](https://kb.segger.com/J-Flash)
+[English guide](https://blikvm.com/docs/device-guides/C792/#flash) · [中文接线与烧录说明](https://blikvm.com/zh-CN/docs/device-guides/C792/#flash) · [SEGGER downloads](https://www.segger.com/downloads/jlink/) · [J-Flash manual](https://kb.segger.com/J-Flash)
 
 This repository prepares a local Windows J-Flash folder for the MS8006 controlling the GSV2001 on C792. It does not program the TC358743. No firmware, SEGGER software or vendor flash loader is distributed here.
 
 ## Prepare the tools / 准备工具
 
-Use a J-Link with J-Flash programming support and its USB driver. The supplied C792 project targets the HW32L003F8 profile (SWD, 64 KiB) in the matching J-Flash 6.40 package. Obtain the compatible HW32L003F8.FLM and board-specific firmware from your supplier. Stock SEGGER software alone may lack this loader. Contact info@blicube.com with your board revision if necessary.
-
-在 Windows 上安装 J-Link USB 驱动。使用有 J-Flash 编程授权的探头，准备匹配的 J-Flash 6.40 工具目录及 HW32L003F8.FLM。解压仓库，在仓库根目录执行以下命令，将示例路径换成实际路径。
+1. [Download the C792 project](https://github.com/blikvm/C792-gsv2001/archive/refs/heads/main.zip) and extract it. Obtain a firmware image for your board revision separately.
+2. Install the Windows [SEGGER J-Link software and USB drivers](https://www.segger.com/downloads/jlink/). Programming requires a [J-Flash license](https://kb.segger.com/J-Flash). The project targets version 6.40. Other versions remain unverified.
+3. Open the [third-party XMC 1.0.7 device pack](https://github.com/Z1R343L-D77/CX32L003-HAL-SPL/blob/f8dabc3b529094127ab76cfd43589d8361b70cc5/keil_CX32L003_pack/XMC.CX32L003_DFP.1.0.7.pack) on GitHub and click **Download raw file**. Open the `.pack` archive with 7-Zip. Extract `Flash/CX32L003F8.FLM` to the project root. Choose **F8 (64 KiB)** and keep its original filename.
+4. Open PowerShell in the project root and run the following command with Python 3. Replace the sample path with the folder containing `JFlash.exe`, `JLinkARM.dll` and `Doc/LicenseIncGUI.txt`.
 
 ```powershell
-py -3 prepare.py "C:\Tools\JLink-Flash" --loader "C:\Tools\HW32L003F8.FLM"
+py -3 prepare.py "C:\Tools\JLink-Flash" --loader ".\CX32L003F8.FLM"
 ```
 
-The source folder must contain JFlash.exe, JLinkARM.dll and Doc/LicenseIncGUI.txt. Omit --loader if Devices/HW32/HW32L003F8.FLM already exists there. The script checks the loader hash and prepares a **new** C792-JFlash directory. It never writes to a board or modifies installed software. Only copy files as allowed by their licenses.
+The script checks the loader's SHA-256 and copies it as `HW32L003F8.FLM` into a new `C792-JFlash` directory. It does not write to the board. If files are missing or verification fails, see the [project README](https://github.com/blikvm/C792-gsv2001) or contact [BliCube](mailto:info@blicube.com) with your board revision.
 
-也可手动准备独立工作目录。保留配套程序、DLL、许可文件和 Devices/HW32/HW32L003F8.FLM，在该目录放入本仓库的 C792.jflash 和 JLinkDevices.xml。请勿覆盖原安装目录中的设备库。
+1. 下载并解压 [C792 烧录工程（GitHub ZIP）](https://github.com/blikvm/C792-gsv2001/archive/refs/heads/main.zip)。工程内含设备配置和准备脚本，固件镜像需另行获取。
+2. 从 [SEGGER 官网](https://www.segger.com/downloads/jlink/) 获取 Windows 版 J-Link 软件包，安装 J-Flash 和 USB 驱动。实际写入需要 [J-Flash 编程授权](https://kb.segger.com/J-Flash)。本工程按 6.40 版准备，其他版本尚未验证。
+3. 从 [第三方 GitHub 仓库下载 XMC 1.0.7 设备包](https://github.com/Z1R343L-D77/CX32L003-HAL-SPL/blob/f8dabc3b529094127ab76cfd43589d8361b70cc5/keil_CX32L003_pack/XMC.CX32L003_DFP.1.0.7.pack)。在文件页点击 **Download raw file**，使用 7-Zip 打开 `.pack`，将 `Flash/CX32L003F8.FLM` 解压至 C792 工程根目录。请选择 **F8（64 KiB）**，无需手动改名。
+4. 在工程根目录打开 PowerShell，使用 Python 3 运行以下命令。将示例路径替换为实际包含 `JFlash.exe` 的配套软件目录。
+
+```powershell
+py -3 prepare.py "C:\Tools\JLink-Flash" --loader ".\CX32L003F8.FLM"
+```
+
+源目录应包含 `JFlash.exe`、`JLinkARM.dll` 和 `Doc/LicenseIncGUI.txt`。脚本会核对烧录算法的 SHA-256，校验通过后将其按工程要求命名为 `HW32L003F8.FLM`，并生成独立的 `C792-JFlash` 目录。该步骤不会写入板卡。若缺少依赖或校验失败，请查看 [工程说明](https://github.com/blikvm/C792-gsv2001) 或提供板号并联系 [BliCube](mailto:info@blicube.com)。
+
+Expected F8 loader SHA-256 / F8 烧录算法校验值
+
+```text
+9c1160c98c35ec51fb1ed6fa395b15b85894f90cc83f172de5aa0bedb64ee59a
+```
+
+Use the original licensed software directory as input. Never replace its device database. Do not substitute the F6 loader or bypass the hash check.
+
+请保留原安装目录的设备库。不要使用 F6 算法或跳过校验。脚本只准备本地工作目录，第三方软件仍受各自许可约束。
 
 ## H1 / 接线
 
