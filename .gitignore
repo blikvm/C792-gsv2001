@@ -1,0 +1,7 @@
+C792-JFlash/
+*.exe
+*.dll
+*.FLM
+*.bin
+*.hex
+__pycache__/
